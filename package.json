@@ -1,6 +1,6 @@
 {
   "name": "node-red-contrib-bacnet-fast",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "High-performance BACnet/IP for Node-RED: batched polling, per-device request queue, COV-ready, router (net/adr) addressing.",
   "license": "MIT",
   "author": "Robert Benavides Gómez",

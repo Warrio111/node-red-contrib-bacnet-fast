@@ -42,7 +42,7 @@ To also run the core against a real BACnet device over UDP, use the emulator of 
 git clone https://github.com/bacnet-js/client && cd client && npm i && npm run emulator:start
 BACNET_EMULATOR=127.0.0.1 npm test        # in this repo, other terminal
 ```
-The tests use UDP port 47809, so both fit on one machine. The emulator has one device (1234) with static values: no COV, routing or moving values, and it does not answer Who-Is.
+The tests use UDP port 47809, so both fit on one machine. The emulator has one device (1234) with static values: no COV, routing or moving values. Who-Is discovery is not covered by this emulator's tests (it is, with the Room Simulator below).
 
 The **Room Simulator** that ships with [YABE](https://sourceforge.net/projects/yetanotherbacnetexplorer/) (`Yabe\AddOn\Bacnet.Room.Simulator.exe`, Windows) has moving values and real COV:
 ```

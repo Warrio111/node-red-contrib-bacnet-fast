@@ -101,7 +101,9 @@ export function createCov ({ client, requestQueue, onValue, onSubscriptionFailed
       const active = [...subscriptionsById]
       subscriptionsById.clear()
       const allCancelled = Promise.allSettled(active.map(([subscriptionId, subscription]) => sendSubscribe(subscriptionId, subscription.point, true)))
-      await Promise.race([allCancelled, new Promise(resolve => setTimeout(resolve, CANCEL_TIMEOUT_MS).unref())])
+      let giveUpTimer: NodeJS.Timeout | undefined
+      const giveUp = new Promise(resolve => { giveUpTimer = setTimeout(resolve, CANCEL_TIMEOUT_MS) })
+      try { await Promise.race([allCancelled, giveUp]) } finally { clearTimeout(giveUpTimer) } // not unref'd: stop() must keep the process alive while it waits
     }
   }
 }

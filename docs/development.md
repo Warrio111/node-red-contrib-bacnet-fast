@@ -68,7 +68,7 @@ One-time setup: create an npm access token (an *automation* or granular token wi
 
 `npm test` also runs before every `npm publish` (`prepublishOnly`). The package contains `dist/src`, `examples` and `llms.txt`.
 
-`.github/workflows/ci.yml` runs the tests on Node 20 and 22 for every push to `main` and every pull request.
+`.github/workflows/ci.yml` runs the tests on Node 22 and 24 for every push to `main` and every pull request.
 
 ## Documentation site
 The site is built from `docs/` with [VitePress](https://vitepress.dev) and published by `.github/workflows/docs.yml` to GitHub Pages on every push to the main branch that touches `docs/`, `README.md` or `llms.txt`. The first time, enable Pages in the repository: **Settings → Pages → Source: GitHub Actions**.

@@ -29,7 +29,7 @@
   },
   "scripts": {
     "build": "tsc && node -e \"for(const n of ['network','poll','write','discover','cov','read'])require('fs').copyFileSync('src/nodes/bacnet-'+n+'.html','dist/src/nodes/bacnet-'+n+'.html');require('fs').cpSync('src/nodes/icons','dist/src/nodes/icons',{recursive:true})\"",
-    "test": "npm run build && node --test dist/test/",
+    "test": "npm run build && node --test \"dist/test/**/*.test.js\"",
     "prepublishOnly": "npm test",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs && node -e \"require('fs').copyFileSync('llms.txt','docs/.vitepress/dist/llms.txt')\""

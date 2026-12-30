@@ -29,8 +29,9 @@ jobs:
           fi
       - run: npm ci
       - run: npm test
-      - run: npm install -g npm@latest # Trusted Publishing needs npm >= 11.5.1
-      - run: npm publish --provenance --access public
+      - run: npm install -g npm@latest # Trusted Publishing needs npm >= 11.5.1, staged publishing npm >= 11.15
+      # Stages the version: it is not public until the owner approves it on npmjs.com (Staged packages tab) or with `npm stage approve <id>`, with 2FA.
+      - run: npm stage publish --provenance --access public
       - name: GitHub release
         run: gh release create "${GITHUB_REF_NAME}" --generate-notes --verify-tag
         env:

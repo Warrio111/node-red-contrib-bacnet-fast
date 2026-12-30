@@ -62,12 +62,12 @@ Releases are made by tagging; `.github/workflows/release.yml` does the rest.
 npm version patch      # or minor / major: bumps package.json, commits and creates the vX.Y.Z tag
 git push --follow-tags
 ```
-The workflow checks that the tag matches `package.json`, runs the tests, publishes to npm with provenance and creates a GitHub release with generated notes. Versions follow [semver](https://semver.org): patch for fixes, minor for new features, major for breaking changes to nodes or message formats.
+The workflow checks that the tag matches `package.json`, runs the tests, stages the version on npm with provenance and creates a GitHub release with generated notes. Versions follow [semver](https://semver.org): patch for fixes, minor for new features, major for breaking changes to nodes or message formats.
 
 Publishing uses npm [Trusted Publishing](https://docs.npmjs.com/trusted-publishers): npm trusts this workflow directly, so there is **no npm token** to store or rotate. One-time setup:
 1. Publish the first version once from your machine (`npm login`, then `npm publish`), because the trusted publisher is configured in the settings of a package that already exists.
 2. On npmjs.com open the package → **Settings → Trusted Publisher → GitHub Actions** and enter your GitHub user, the repository `node-red-contrib-bacnet-fast` the workflow file `release.yml` and the environment name `npm`.
-3. From then on, `git push --follow-tags` starts the release. The job runs in the GitHub environment `npm`, which **waits for the owner's approval** (Settings → Environments → npm → required reviewers) and only accepts `v*` tags: approve the run in the Actions tab and it publishes. The workflow needs `id-token: write`, Node 22.14 or newer and npm 11.5.1 or newer, which it sets up itself.
+3. From then on, `git push --follow-tags` starts the release. The job runs in the GitHub environment `npm`, which **waits for the owner's approval** (Settings → Environments → npm → required reviewers) and only accepts `v*` tags: approve the run in the Actions tab and the workflow **stages** the version with `npm stage publish`. A staged version is not public: approve it with 2FA on npmjs.com (package → **Staged packages**) or with `npm stage approve <stage-id>`. In the Trusted Publisher form leave **Allow npm publish** and **Allow npm dist-tag** unchecked, so that nothing can go live without a human. The workflow needs `id-token: write`, Node 22.14 or newer and npm 11.5.1 or newer, which it sets up itself.
 
 `npm test` also runs before every `npm publish` (`prepublishOnly`). The package contains `dist/src`, `examples` and `llms.txt`.
 

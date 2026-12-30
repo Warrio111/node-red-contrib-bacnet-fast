@@ -2,7 +2,7 @@ name: Release
 
 # Publishes to npm and creates a GitHub release when a version tag is pushed.
 # npm authenticates this workflow through Trusted Publishing (OIDC): no token is stored anywhere. The publisher is configured
-# on npmjs.com (package settings -> Trusted Publisher -> GitHub Actions, workflow file "release.yml").
+# on npmjs.com (package settings -> Trusted Publisher -> GitHub Actions, workflow file "release.yml", environment "npm").
 # Make a release locally with:  npm version patch   (or minor / major)  then  git push --follow-tags
 on:
   push:
@@ -15,6 +15,7 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    environment: npm # waits for the approval configured in Settings -> Environments -> npm; the name must match the one set in npm's Trusted Publisher
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -1,0 +1,37 @@
+# node-red-contrib-bacnet-fast
+
+> BACnet/IP nodes for Node-RED: batched polling, request queue, change-of-value (COV) with polling fallback, discovery, on-demand read and write, router (MS/TP) addressing. TypeScript, MIT license, built on @bacnet-js/client. Node.js >= 20, Node-RED >= 3.
+
+Not affiliated with ASHRAE. BACnet is a registered trademark of ASHRAE. Status: v0.1, early.
+
+## Nodes (palette category "BACnet")
+- `bacnet-network` (config): UDP sockets and request queue shared by the other nodes. Options: interfaceAddress (0.0.0.0), port = discovery port (47808), requestPort (47809), broadcastAddress (255.255.255.255), apduTimeoutMs (6000), maxRequestsPerDevice (2), maxRequestsTotal (8).
+- `bacnet-poll`: no input. Reads `points` (JSON array) every `intervalMs` (10000), batched 20 per request, emits only changed values unless `emitUnchanged`. Output: `msg.topic` = point id, `msg.payload` = value, `msg.point` = point + value + timestamp.
+- `bacnet-read`: on-demand. Input `msg.payload` = one point, or an array of points (batched). Single output: payload = value, topic = id, point. Batch output: payload = array of points each with `value` or `errorMessage`. Without a usable payload it reads the point set in the editor.
+- `bacnet-write`: input `msg.payload = {device, objectType, objectInstance, value, propertyId?=85, applicationTag?, priority?=16}`. `value: null` releases the priority slot. Without `applicationTag`: number -> REAL, boolean -> BOOLEAN, string -> CHARACTER_STRING; binary/multi-state need `applicationTag: "ENUMERATED"`. Outputs the input message when the device confirmed.
+- `bacnet-discover`: any input message runs Who-Is (optional `msg.payload.deviceIdFrom` / `deviceIdTo`), waits `waitMs` (3000), and with `listObjects` reads each device's data points. Output: `msg.payload` = devices `[{deviceId, address, net?, adr?, vendorId, maxApdu, segmentation, objects?}]`, `msg.points` = points ready for poll/cov.
+- `bacnet-cov`: no input. Subscribes to COV for `points` with `leaseSeconds` (300, renewed at half); a refused device is polled every `fallbackPollIntervalMs` (30000). Output like `bacnet-poll`.
+
+## Point format
+`{"id": "ahu1/temp", "device": {"address": "192.168.1.50"}, "objectType": 0, "objectInstance": 1, "propertyId": 85, "intervalMs": 5000}`
+- `id` text (required for poll/cov), `device.address` IP[:port] (required), `objectType` and `objectInstance` integers (required), `propertyId` default 85 (present value), `intervalMs` default = node interval.
+- Behind a router: `"device": {"address": "<router IP>", "net": 6000, "adr": [3]}` (net = destination network, adr = MAC bytes).
+- Object types: 0 analog-input, 1 analog-output, 2 analog-value, 3 binary-input, 4 binary-output, 5 binary-value, 13 multistate-input, 14 multistate-output, 19 multistate-value.
+- Properties: 85 present-value, 77 object-name, 28 description, 117 units, 76 object-list.
+- A point the device cannot provide is reported with `errorMessage` (`property not readable`, `ERR_TIMEOUT`, ...), never as a wrong value.
+
+## Behaviour that matters when generating flows
+- Poll/COV `points` must be a JSON array of valid points; an invalid entry stops the node at start and the message names it.
+- Discovery listens on port 47808 (devices broadcast I-Am there); requests leave from `requestPort` (47809) so unicast replies still arrive when another BACnet program shares 47808. Keep the two ports different unless a device answers only 47808.
+- Devices on other subnets need direct IP addressing; BBMD / foreign-device registration is not implemented.
+- Not implemented: WritePropertyMultiple, alarms/events, schedules, trend logs, file access.
+- Router (net/adr) addressing follows the spec and is unit-tested; not verified on a physical router.
+
+## Documentation
+- [Getting started](docs/getting-started.md)
+- [Node reference](docs/nodes.md)
+- [Points](docs/points.md)
+- [Architecture](docs/architecture.md)
+- [Troubleshooting](docs/troubleshooting.md)
+- [Development](docs/development.md)
+- [Examples](examples/): importable flows (discover-devices, poll-and-write, read-and-cov)

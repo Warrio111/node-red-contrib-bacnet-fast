@@ -1,0 +1,85 @@
+[
+  {
+    "id": "net",
+    "type": "bacnet-network",
+    "name": "BACnet 47808",
+    "interfaceAddress": "0.0.0.0",
+    "port": "47808",
+    "broadcastAddress": "255.255.255.255",
+    "apduTimeoutMs": "6000",
+    "maxRequestsPerDevice": "2",
+    "maxRequestsTotal": "8"
+  },
+  {
+    "id": "t1",
+    "type": "tab",
+    "label": "BACnet: discover",
+    "info": "Scans the network and lists the points of every device found."
+  },
+  {
+    "id": "c1",
+    "z": "t1",
+    "type": "comment",
+    "name": "Press Scan: Who-Is, then the points of each device. Copy msg.points into a poll or cov node.",
+    "info": "",
+    "x": 300,
+    "y": 40,
+    "wires": []
+  },
+  {
+    "id": "i1",
+    "z": "t1",
+    "type": "inject",
+    "name": "Scan",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "payload": "{}",
+    "payloadType": "json",
+    "topic": "",
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "x": 110,
+    "y": 100,
+    "wires": [
+      [
+        "d1"
+      ]
+    ]
+  },
+  {
+    "id": "d1",
+    "z": "t1",
+    "type": "bacnet-discover",
+    "name": "",
+    "network": "net",
+    "deviceIdFrom": "",
+    "deviceIdTo": "",
+    "waitMs": "3000",
+    "listObjects": true,
+    "x": 280,
+    "y": 100,
+    "wires": [
+      [
+        "g1"
+      ]
+    ]
+  },
+  {
+    "id": "g1",
+    "z": "t1",
+    "type": "debug",
+    "name": "devices and points",
+    "active": true,
+    "tosidebar": true,
+    "complete": "true",
+    "targetType": "full",
+    "x": 480,
+    "y": 100,
+    "wires": []
+  }
+]

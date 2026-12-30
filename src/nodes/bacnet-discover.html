@@ -1,0 +1,20 @@
+<script type="text/javascript">
+RED.nodes.registerType('bacnet-discover', {
+  category: 'BACnet', color: '#bde', inputs: 1, outputs: 1, icon: 'bacnet-discover.svg',
+  defaults: { name: { value: '' }, network: { type: 'bacnet-network', required: true }, deviceIdFrom: { value: '' }, deviceIdTo: { value: '' }, waitMs: { value: 3000 }, listObjects: { value: true } },
+  label () { return this.name || 'bacnet discover' }
+})
+</script>
+<script type="text/html" data-template-name="bacnet-discover">
+  <div class="form-row bacnet"><label>Name</label><input type="text" id="node-input-name"></div>
+  <div class="form-row bacnet"><label>Network</label><input type="text" id="node-input-network"></div>
+  <div class="form-row bacnet"><label>Device ID from</label><input type="number" id="node-input-deviceIdFrom"></div>
+  <div class="form-row bacnet"><label>Device ID to</label><input type="number" id="node-input-deviceIdTo"></div>
+  <div class="form-row bacnet"><label>Wait (ms)</label><input type="number" id="node-input-waitMs"></div>
+  <div class="form-row bacnet"><label>Objects</label><input type="checkbox" id="node-input-listObjects"> also list points of each device</div>
+</script>
+<script type="text/html" data-help-name="bacnet-discover">
+  <p>Send any message to scan. Outputs <code>msg.payload</code> = devices (<code>deviceId, address, net?, adr?, vendorId, objects?</code>)
+  and <code>msg.points</code> = point list you can paste into <code>bacnet-poll</code> or <code>bacnet-cov</code>.</p>
+  <p>Optional <code>msg.payload.deviceIdFrom</code> / <code>deviceIdTo</code> limit the device ID range. Listing objects reads names of every point and can take a while on big devices.</p>
+</script>

@@ -1,0 +1,117 @@
+[
+  {
+    "id": "net",
+    "type": "bacnet-network",
+    "name": "BACnet 47808",
+    "interfaceAddress": "0.0.0.0",
+    "port": "47808",
+    "broadcastAddress": "255.255.255.255",
+    "apduTimeoutMs": "6000",
+    "maxRequestsPerDevice": "2",
+    "maxRequestsTotal": "8"
+  },
+  {
+    "id": "t3",
+    "type": "tab",
+    "label": "BACnet: read and COV",
+    "info": "On-demand batch read plus change-of-value subscriptions."
+  },
+  {
+    "id": "c3",
+    "z": "t3",
+    "type": "comment",
+    "name": "COV pushes changes as they happen; a device without COV falls back to polling.",
+    "info": "",
+    "x": 300,
+    "y": 40,
+    "wires": []
+  },
+  {
+    "id": "v1",
+    "z": "t3",
+    "type": "bacnet-cov",
+    "name": "",
+    "network": "net",
+    "leaseSeconds": "300",
+    "fallbackPollIntervalMs": "10000",
+    "points": "[\n  {\n    \"id\": \"ahu1/supply-temp\",\n    \"device\": {\n      \"address\": \"192.168.1.50\"\n    },\n    \"objectType\": 0,\n    \"objectInstance\": 1\n  },\n  {\n    \"id\": \"ahu1/setpoint\",\n    \"device\": {\n      \"address\": \"192.168.1.50\"\n    },\n    \"objectType\": 2,\n    \"objectInstance\": 1\n  }\n]",
+    "x": 130,
+    "y": 100,
+    "wires": [
+      [
+        "g4"
+      ]
+    ]
+  },
+  {
+    "id": "g4",
+    "z": "t3",
+    "type": "debug",
+    "name": "cov values",
+    "active": true,
+    "tosidebar": true,
+    "complete": "true",
+    "targetType": "full",
+    "x": 330,
+    "y": 100,
+    "wires": []
+  },
+  {
+    "id": "i4",
+    "z": "t3",
+    "type": "inject",
+    "name": "Read batch",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "payload": "[{\"id\": \"ahu1/supply-temp\", \"device\": {\"address\": \"192.168.1.50\"}, \"objectType\": 0, \"objectInstance\": 1}, {\"id\": \"ahu1/setpoint\", \"device\": {\"address\": \"192.168.1.50\"}, \"objectType\": 2, \"objectInstance\": 1}, {\"id\": \"ahu1/fan\", \"device\": {\"address\": \"192.168.1.50\"}, \"objectType\": 4, \"objectInstance\": 1}]",
+    "payloadType": "json",
+    "topic": "",
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "x": 120,
+    "y": 180,
+    "wires": [
+      [
+        "r1"
+      ]
+    ]
+  },
+  {
+    "id": "r1",
+    "z": "t3",
+    "type": "bacnet-read",
+    "name": "",
+    "network": "net",
+    "address": "",
+    "routerNetwork": "",
+    "routerMacAddress": "",
+    "objectType": "",
+    "objectInstance": "",
+    "propertyId": "",
+    "x": 300,
+    "y": 180,
+    "wires": [
+      [
+        "g5"
+      ]
+    ]
+  },
+  {
+    "id": "g5",
+    "z": "t3",
+    "type": "debug",
+    "name": "read result",
+    "active": true,
+    "tosidebar": true,
+    "complete": "true",
+    "targetType": "full",
+    "x": 480,
+    "y": 180,
+    "wires": []
+  }
+]

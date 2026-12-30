@@ -1,0 +1,15 @@
+<script type="text/javascript">
+RED.nodes.registerType('bacnet-write', {
+  category: 'BACnet', color: '#f9a', inputs: 1, outputs: 1, icon: 'bacnet-write.svg',
+  defaults: { name: { value: '' }, network: { type: 'bacnet-network', required: true } },
+  label () { return this.name || 'bacnet write' }
+})
+</script>
+<script type="text/html" data-template-name="bacnet-write">
+  <div class="form-row bacnet"><label>Name</label><input type="text" id="node-input-name"></div>
+  <div class="form-row bacnet"><label>Network</label><input type="text" id="node-input-network"></div>
+</script>
+<script type="text/html" data-help-name="bacnet-write">
+  <p><code>msg.payload = {device:{address,net?,adr?}, objectType, objectInstance, propertyId?=85, value, applicationTag?, priority?=16}</code></p>
+  <p><code>value: null</code> releases the priority slot. Use <code>applicationTag:"ENUMERATED"</code> for binary/multistate points.</p>
+</script>

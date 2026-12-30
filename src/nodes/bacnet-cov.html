@@ -1,0 +1,19 @@
+<script type="text/javascript">
+RED.nodes.registerType('bacnet-cov', {
+  category: 'BACnet', color: '#9bd', inputs: 0, outputs: 1, icon: 'bacnet-cov.svg',
+  defaults: { name: { value: '' }, network: { type: 'bacnet-network', required: true }, leaseSeconds: { value: 300 }, fallbackPollIntervalMs: { value: 30000 },
+    points: { validate: function (value) { try { return Array.isArray(JSON.parse(value)) } catch (error) { return false } }, value: '[\n  {"id":"ahu1/temp","device":{"address":"192.168.1.50"},"objectType":0,"objectInstance":1}\n]' } },
+  label () { return this.name || 'bacnet cov' }
+})
+</script>
+<script type="text/html" data-template-name="bacnet-cov">
+  <div class="form-row bacnet"><label>Name</label><input type="text" id="node-input-name"></div>
+  <div class="form-row bacnet"><label>Network</label><input type="text" id="node-input-network"></div>
+  <div class="form-row bacnet"><label>Lease (s)</label><input type="number" id="node-input-leaseSeconds"></div>
+  <div class="form-row bacnet"><label>Fallback poll (ms)</label><input type="number" id="node-input-fallbackPollIntervalMs"></div>
+  <div class="form-row bacnet-block"><label>Points (JSON)</label><textarea id="node-input-points" rows="10" class="bacnet-json"></textarea><div class="bacnet-hint">JSON array of points. See the help panel for the format.</div></div>
+</script>
+<script type="text/html" data-help-name="bacnet-cov">
+  <p>Change-of-value subscriptions: the device pushes a value only when it changes, with no polling. Leases are renewed at half their lifetime.</p>
+  <p>Devices that do not support COV are polled at the fallback interval. Same point format as <code>bacnet-poll</code>.</p>
+</script>

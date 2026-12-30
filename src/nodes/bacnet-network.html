@@ -1,0 +1,29 @@
+<style>
+  .form-row.bacnet label { width: 150px; }
+  .form-row.bacnet input[type=text], .form-row.bacnet input[type=number], .form-row.bacnet select { width: calc(100% - 160px); }
+  .form-row.bacnet-block label { display: block; width: auto; margin-bottom: 4px; }
+  .bacnet-json { width: 100%; font-family: monospace; font-size: 12px; box-sizing: border-box; }
+  .bacnet-hint { color: var(--red-ui-secondary-text-color, #888); font-size: 11px; margin: 4px 0 0 0; }
+</style>
+<script type="text/javascript">
+RED.nodes.registerType('bacnet-network', {
+  category: 'config',
+  defaults: { name: { value: '' }, interfaceAddress: { value: '0.0.0.0' }, port: { value: 47808 }, requestPort: { value: 47809 }, broadcastAddress: { value: '255.255.255.255' },
+    apduTimeoutMs: { value: 6000 }, maxRequestsPerDevice: { value: 2 }, maxRequestsTotal: { value: 8 } },
+  label () { return this.name || 'BACnet ' + this.interfaceAddress + ':' + this.port }
+})
+</script>
+<script type="text/html" data-template-name="bacnet-network">
+  <div class="form-row bacnet"><label>Name</label><input type="text" id="node-config-input-name"></div>
+  <div class="form-row bacnet"><label>Interface IP</label><input type="text" id="node-config-input-interfaceAddress"></div>
+  <div class="form-row bacnet"><label>Discovery port</label><input type="number" id="node-config-input-port"></div>
+  <div class="form-row bacnet"><label>Request port</label><input type="number" id="node-config-input-requestPort"></div>
+  <div class="form-row bacnet"><label>Broadcast</label><input type="text" id="node-config-input-broadcastAddress"></div>
+  <div class="form-row bacnet"><label>APDU timeout (ms)</label><input type="number" id="node-config-input-apduTimeoutMs"></div>
+  <div class="form-row bacnet"><label>Max requests per device</label><input type="number" id="node-config-input-maxRequestsPerDevice"></div>
+  <div class="form-row bacnet"><label>Max requests in total</label><input type="number" id="node-config-input-maxRequestsTotal"></div>
+</script>
+<script type="text/html" data-help-name="bacnet-network">
+  <p>BACnet/IP connection shared by all nodes. Requests go through a queue so devices are never flooded.</p>
+  <p><b>Discovery port</b> (47808, the BACnet standard) only listens for the I-Am broadcasts that answer a Who-Is. Requests are sent from the <b>request port</b>, so replies still arrive when another BACnet program (YABE, a BACnet stack) is using 47808. Set both to the same number to use a single socket.</p>
+</script>

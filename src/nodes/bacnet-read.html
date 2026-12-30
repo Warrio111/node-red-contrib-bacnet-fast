@@ -1,0 +1,24 @@
+<script type="text/javascript">
+RED.nodes.registerType('bacnet-read', {
+  category: 'BACnet', color: '#9bd', inputs: 1, outputs: 1, icon: 'bacnet-read.svg',
+  defaults: { name: { value: '' }, network: { type: 'bacnet-network', required: true }, address: { value: '' }, routerNetwork: { value: '' }, routerMacAddress: { value: '' },
+    objectType: { value: '' }, objectInstance: { value: '' }, propertyId: { value: '' } },
+  label () { return this.name || 'bacnet read' }
+})
+</script>
+<script type="text/html" data-template-name="bacnet-read">
+  <div class="form-row bacnet"><label>Name</label><input type="text" id="node-input-name"></div>
+  <div class="form-row bacnet"><label>Network</label><input type="text" id="node-input-network"></div>
+  <div class="form-row bacnet"><label>Device IP</label><input type="text" id="node-input-address" placeholder="192.168.1.50"></div>
+  <div class="form-row bacnet"><label>Router net</label><input type="number" id="node-input-routerNetwork" placeholder="optional"></div>
+  <div class="form-row bacnet"><label>Router adr</label><input type="text" id="node-input-routerMacAddress" placeholder="e.g. 3 (MS/TP MAC)"></div>
+  <div class="form-row bacnet"><label>Object type</label><select id="node-input-objectType"><option value="">(point from msg.payload)</option><option value="0">Analog input (0)</option><option value="1">Analog output (1)</option><option value="2">Analog value (2)</option><option value="3">Binary input (3)</option><option value="4">Binary output (4)</option><option value="5">Binary value (5)</option><option value="13">Multi-state input (13)</option><option value="14">Multi-state output (14)</option><option value="19">Multi-state value (19)</option></select></div>
+  <div class="form-row bacnet"><label>Object instance</label><input type="number" id="node-input-objectInstance"></div>
+  <div class="form-row bacnet"><label>Property</label><input type="number" id="node-input-propertyId" placeholder="85 = present value"></div>
+</script>
+<script type="text/html" data-help-name="bacnet-read">
+  <p>Reads on demand. Any input message reads the point set in the editor, or send one in <code>msg.payload</code>:</p>
+  <pre>{device:{address, net?, adr?}, objectType, objectInstance, propertyId?=85, id?}</pre>
+  <p>Single point: <code>msg.payload</code> = value, <code>msg.topic</code> = id. Send an <b>array</b> of points to read them batched (one request per 20 points of a device):
+  <code>msg.payload</code> = <code>[{...point, value}]</code>, where a point that failed has <code>errorMessage</code> instead of <code>value</code>.</p>
+</script>

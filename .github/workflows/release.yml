@@ -1,6 +1,8 @@
 name: Release
 
 # Publishes to npm and creates a GitHub release when a version tag is pushed.
+# npm authenticates this workflow through Trusted Publishing (OIDC): no token is stored anywhere. The publisher is configured
+# on npmjs.com (package settings -> Trusted Publisher -> GitHub Actions, workflow file "release.yml").
 # Make a release locally with:  npm version patch   (or minor / major)  then  git push --follow-tags
 on:
   push:
@@ -17,9 +19,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24 # Trusted Publishing needs Node >= 22.14. No registry-url: it would set NODE_AUTH_TOKEN and override the OIDC login.
           cache: npm
-          registry-url: https://registry.npmjs.org
       - name: The tag must match package.json
         run: |
           if [ "v$(node -p "require('./package.json').version")" != "${GITHUB_REF_NAME}" ]; then
@@ -27,9 +28,8 @@ jobs:
           fi
       - run: npm ci
       - run: npm test
+      - run: npm install -g npm@latest # Trusted Publishing needs npm >= 11.5.1
       - run: npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       - name: GitHub release
         run: gh release create "${GITHUB_REF_NAME}" --generate-notes --verify-tag
         env:
